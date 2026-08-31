@@ -6,8 +6,10 @@ Le détail et les explications sont dans [PUBLISHING.md](PUBLISHING.md).
 ## Avant de commencer
 
 - [ ] `./build.sh` a tourné — `dist/doctobook-chrome.zip` et `dist/doctobook-firefox.zip`
-- [ ] Une **URL publique** pour la politique de confidentialité (obligatoire des deux côtés)
-- [ ] Une capture d'écran **1280×800** de l'extension en action
+- [x] URL publique de la politique de confidentialité — à coller dans les deux formulaires :
+      `https://github.com/Miawousha/book1doc/blob/main/extension/PRIVACY.md`
+- [ ] Une capture d'écran **1280×800** de l'extension en action (à faire vous-même :
+      chargez l'extension, ouvrez une recherche, `⌘⇧4` puis espace)
 - [ ] Connecté avec **le compte qui doit posséder l'extension** — un seul publisher
       par compte Google, à vie
 
@@ -29,6 +31,7 @@ motifs de consultation publics d'un praticien pour indiquer lesquels sont ouvert
 aux nouveaux patients, information que la page de résultats n'affiche pas.
 ```
 
+- [ ] Code source : <https://github.com/Miawousha/book1doc> (dépôt public, MIT)
 - [ ] Coller la fiche (section 3), soumettre
 
 ## 2 · Chrome Web Store (5 $, ~30 min)
