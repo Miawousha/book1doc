@@ -1,0 +1,13 @@
+{
+  "name": "creneaux-reels",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Voir les créneaux Doctolib réellement réservables en première consultation",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "engines": { "node": ">=18" }
+}

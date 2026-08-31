@@ -1,0 +1,976 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Créneaux réels — première consultation sur Doctolib</title>
+<meta name="description" content="Voir les créneaux Doctolib réellement réservables quand on n'a jamais consulté le praticien.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>🩺</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --ground:#F4F6F7; --surface:#FFFFFF; --sunk:#EAEEF0; --raised:#FFFFFF;
+  --ink:#141A1F; --ink-soft:#3E4A53; --mute:#66727C;
+  --rule:#DCE3E7; --rule-firm:#C3CDD3;
+  --false:#9C6003; --false-bg:#F7EEDC; --false-edge:#E2C489;
+  --true:#0A6E45;  --true-bg:#E2F1E9;  --true-edge:#9BCFB6;
+  --dead:#93202F;  --dead-bg:#F7E7E9;  --dead-edge:#E0AFB6;
+  --shadow:0 1px 2px rgba(20,26,31,.05),0 8px 24px -14px rgba(20,26,31,.22);
+  --display:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif;
+  --body:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ground:#0F1418; --surface:#161D23; --sunk:#1B242B; --raised:#1B242B;
+    --ink:#E7EDF1; --ink-soft:#BCC8D0; --mute:#8493A0;
+    --rule:#232D35; --rule-firm:#31404A;
+    --false:#E5AB4E; --false-bg:#2A2113; --false-edge:#5C4720;
+    --true:#4FC48C;  --true-bg:#0F2A1E;  --true-edge:#2A5C43;
+    --dead:#EF8C9C;  --dead-bg:#2C1418;  --dead-edge:#5A2831;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px -16px rgba(0,0,0,.7);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0F1418; --surface:#161D23; --sunk:#1B242B; --raised:#1B242B;
+  --ink:#E7EDF1; --ink-soft:#BCC8D0; --mute:#8493A0;
+  --rule:#232D35; --rule-firm:#31404A;
+  --false:#E5AB4E; --false-bg:#2A2113; --false-edge:#5C4720;
+  --true:#4FC48C;  --true-bg:#0F2A1E;  --true-edge:#2A5C43;
+  --dead:#EF8C9C;  --dead-bg:#2C1418;  --dead-edge:#5A2831;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px -16px rgba(0,0,0,.7);
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ground);color:var(--ink);
+  font-family:var(--body);font-size:16px;line-height:1.55;font-optical-sizing:auto}
+.page{max-width:920px;margin:0 auto;padding:0 20px 90px}
+
+/* ---------- header ---------- */
+header{padding:46px 0 0}
+.kicker{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--mute);margin:0 0 14px}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(30px,5.4vw,46px);
+  line-height:1.02;letter-spacing:-.032em;margin:0 0 14px;text-wrap:balance}
+h1 em{font-style:normal;color:var(--false)}
+.lede{font-size:17px;color:var(--ink-soft);margin:0;max-width:60ch}
+
+/* ---------- form ---------- */
+form{margin:30px 0 0;background:var(--surface);border:1px solid var(--rule);
+  border-radius:12px;padding:20px;box-shadow:var(--shadow)}
+label{display:block;font-family:var(--mono);font-size:10.5px;font-weight:600;
+  letter-spacing:.11em;text-transform:uppercase;color:var(--mute);margin-bottom:7px}
+.row{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+input[type=url],select,input[type=number]{
+  font-family:var(--display);font-size:15px;color:var(--ink);background:var(--ground);
+  border:1px solid var(--rule-firm);border-radius:8px;padding:11px 13px;width:100%}
+input[type=url]{font-family:var(--mono);font-size:13px}
+input::placeholder{color:var(--mute)}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{
+  outline:2px solid var(--false);outline-offset:2px}
+.grow{flex:1;min-width:260px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:14px}
+button{font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:-.01em;
+  border:0;border-radius:8px;padding:12px 22px;cursor:pointer;white-space:nowrap;
+  background:var(--ink);color:var(--ground);transition:opacity .15s}
+button:hover{opacity:.85}
+button[disabled]{opacity:.4;cursor:not-allowed}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--rule-firm)}
+.hint{font-size:13.5px;color:var(--mute);margin:12px 0 0}
+.hint code{font-family:var(--mono);font-size:.85em;background:var(--sunk);
+  padding:.1em .36em;border-radius:4px}
+
+/* ---------- status ---------- */
+.status{margin-top:18px;display:none}
+.status.on{display:block}
+.bar{height:4px;background:var(--sunk);border-radius:99px;overflow:hidden;margin-bottom:12px}
+.bar i{display:block;height:100%;width:0;background:var(--false);border-radius:99px;
+  transition:width .25s ease}
+.statusline{font-family:var(--mono);font-size:12px;color:var(--mute);
+  display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.err{margin-top:16px;background:var(--dead-bg);border-left:3px solid var(--dead-edge);
+  color:var(--dead);padding:13px 16px;border-radius:0 8px 8px 0;font-size:15px;display:none}
+.err.on{display:block}
+
+/* ---------- tally ---------- */
+.tally{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--rule);
+  border:1px solid var(--rule);border-radius:12px;overflow:hidden;
+  margin:34px 0 0;box-shadow:var(--shadow);display:none}
+.tally.on{display:grid}
+.tally div{background:var(--surface);padding:17px 18px}
+.tally .n{font-family:var(--display);font-weight:800;font-size:38px;line-height:1;
+  letter-spacing:-.03em;font-variant-numeric:tabular-nums;display:block;margin-bottom:6px}
+.tally .l{font-size:13.5px;line-height:1.35;color:var(--mute);display:block}
+.tally .t1 .n{color:var(--ink)} .tally .t2 .n{color:var(--false)} .tally .t3 .n{color:var(--true)}
+
+/* ---------- results ---------- */
+section{margin-top:40px;display:none}
+section.on{display:block}
+h2{font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:.02em;
+  margin:0 0 14px;padding-bottom:9px;border-bottom:1px solid var(--rule);
+  display:flex;align-items:baseline;gap:9px}
+h2 .dot{width:9px;height:9px;border-radius:99px;flex:none}
+h2.ok .dot{background:var(--true)} h2.warn .dot{background:var(--false)} h2.bad .dot{background:var(--dead)}
+h2 .n{margin-left:auto;font-family:var(--mono);font-size:12px;font-weight:400;color:var(--mute)}
+
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:10px;
+  padding:15px 17px;margin-bottom:9px;box-shadow:var(--shadow)}
+.card.ok{border-left:3px solid var(--true)}
+.card.warn{border-left:3px solid var(--false)}
+.card.bad{border-left:3px solid var(--dead-edge);opacity:.82;padding:11px 17px}
+.card.bad.unsure{border-left-color:var(--false-edge);opacity:1;background:var(--false-bg)}
+.card.bad.unsure .where{color:var(--false)}
+.who{font-family:var(--display);font-weight:700;font-size:16.5px;letter-spacing:-.015em}
+.where{font-family:var(--display);font-weight:500;font-size:13.5px;color:var(--mute)}
+.slot{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-top:8px;font-size:14.5px}
+.t{font-family:var(--mono);font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;
+  white-space:nowrap;padding:2px 8px;border-radius:5px}
+.t.ok{background:var(--true-bg);color:var(--true)}
+.t.warn{background:var(--false-bg);color:var(--false)}
+.mot{font-family:var(--display);font-size:14.5px;flex:1;min-width:180px}
+.more{font-family:var(--mono);font-size:11.5px;color:var(--mute)}
+.kind{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--mute);background:var(--sunk);
+  padding:2px 6px;border-radius:4px;margin-left:8px;white-space:nowrap}
+.kind.warnk{color:var(--false);background:var(--false-bg)}
+.match{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--true);background:var(--true-bg);
+  padding:2px 6px;border-radius:4px;margin-left:8px;white-space:nowrap}
+.opt{font-family:var(--body);font-size:11.5px;font-weight:400;letter-spacing:0;
+  text-transform:none;color:var(--mute)}
+input[type=text]{font-family:var(--display);font-size:15px;color:var(--ink);
+  background:var(--ground);border:1px solid var(--rule-firm);border-radius:8px;
+  padding:11px 13px;width:100%}
+.shown{font-family:var(--display);font-size:13px;color:var(--mute);margin-top:8px}
+.why{display:inline-block;margin-top:8px;font-family:var(--display);font-size:13.5px;
+  color:var(--dead);background:var(--dead-bg);padding:5px 10px;border-radius:6px}
+.tagline{margin-top:7px;font-family:var(--display);font-size:13px;color:var(--mute)}
+.tagline s{color:var(--false);text-decoration-thickness:1px}
+a.book{font-family:var(--display);font-weight:600;font-size:13.5px;color:var(--ink);
+  text-decoration:underline;text-decoration-color:var(--rule-firm);text-underline-offset:3px}
+a.book:hover{text-decoration-color:currentColor}
+.pending{font-family:var(--mono);font-size:12px;color:var(--mute);padding:10px 0}
+
+footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--rule);
+  font-size:13px;color:var(--mute);line-height:1.6}
+footer a{color:var(--mute)}
+@media (max-width:620px){
+  .tally{grid-template-columns:1fr}
+  header{padding-top:34px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+
+<header>
+  <p class="kicker">doctolib · première consultation</p>
+  <h1>Les créneaux <em>réellement réservables</em> quand vous n'avez jamais consulté</h1>
+  <p class="lede">Doctolib affiche la prochaine disponibilité du motif sur lequel son moteur a classé le praticien — souvent un suivi ou un examen technique qu'un nouveau patient n'a pas le droit de réserver. Collez une recherche&nbsp;: cette page interroge les mêmes API et ne garde que ce qui vous est ouvert.</p>
+</header>
+
+<form id="f" autocomplete="off">
+  <label for="u">Lien d'une recherche Doctolib</label>
+  <div class="row">
+    <div class="grow">
+      <input type="url" id="u" name="u" spellcheck="false"
+        placeholder="https://www.doctolib.fr/search?keyword=neurologue&location=grenoble-…"
+        value="https://www.doctolib.fr/search?keyword=neurologue&location=grenoble-f60c6ddf-1a7b-4e83-80dc-6ef9a941d31a">
+    </div>
+    <button type="submit" id="go">Chercher</button>
+    <button type="button" id="stop" class="ghost" hidden>Arrêter</button>
+  </div>
+
+  <div class="opts">
+    <div>
+      <label for="sector">Secteur</label>
+      <select id="sector">
+        <option value="">indifférent</option>
+        <option value="public" selected>public (carte Vitale)</option>
+        <option value="private">privé</option>
+      </select>
+    </div>
+    <div>
+      <label for="age">Âge du patient</label>
+      <input type="number" id="age" min="0" max="120" step="1" placeholder="facultatif">
+    </div>
+    <div>
+      <label for="horizon">Horizon (jours)</label>
+      <input type="number" id="horizon" min="7" max="400" step="1" value="180">
+    </div>
+    <div>
+      <label for="scope">Périmètre</label>
+      <select id="scope">
+        <option value="place" selected>la commune</option>
+        <option value="wide">élargi aux alentours</option>
+      </select>
+    </div>
+  </div>
+
+  <div style="margin-top:12px">
+    <label for="reason">Pourquoi consultez-vous&nbsp;? <span class="opt">facultatif — remonte les motifs qui correspondent</span></label>
+    <input type="text" id="reason" spellcheck="false" placeholder="ex. sang dans les urines, mal de tête, grain de beauté qui a changé">
+  </div>
+
+  <p class="hint">Ouvrez Doctolib, lancez votre recherche, puis copiez l'adresse de la page de résultats. Le périmètre <code>élargi</code> interroge autour des coordonnées plutôt que dans les limites de la commune&nbsp;: à Grenoble, 17 praticiens au lieu de 10.</p>
+
+  <div class="status" id="st">
+    <div class="bar"><i id="prog"></i></div>
+    <div class="statusline"><span id="stmsg">…</span><span id="stcount"></span></div>
+  </div>
+  <div class="err" id="err"></div>
+</form>
+
+<div class="tally" id="tally">
+  <div class="t1"><span class="n" id="n1">0</span><span class="l">praticiens analysés</span></div>
+  <div class="t2"><span class="n" id="n2">0</span><span class="l">avec des créneaux ouverts aux nouveaux patients</span></div>
+  <div class="t3"><span class="n" id="n3">0</span><span class="l">dont un motif que vous pouvez présenter vous-même</span></div>
+</div>
+
+<section id="s-ok">
+  <h2 class="ok"><span class="dot"></span>Réservable dès maintenant en tant que nouveau patient<span class="n" id="c-ok">0</span></h2>
+  <div id="l-ok"></div>
+</section>
+
+<section id="s-warn">
+  <h2 class="warn"><span class="dot"></span>Réservable, mais uniquement pour un acte technique<span class="n" id="c-warn">0</span></h2>
+  <div id="l-warn"></div>
+</section>
+
+<section id="s-bad">
+  <h2 class="bad"><span class="dot"></span>Rien de réservable en ligne pour un nouveau patient<span class="n" id="c-bad">0</span></h2>
+  <div id="l-bad"></div>
+</section>
+
+<footer>
+  Lecture seule&nbsp;: cette page ne réserve jamais rien, elle vous renvoie sur Doctolib pour ça. Les créneaux bougent en permanence — vérifiez avant de vous déplacer. Les règles appliquées (<code>new_patient_restrictions</code>, secteur, âge) sont celles du tunnel de réservation de Doctolib lui-même.
+</footer>
+
+</div>
+
+<script type="module">
+"use strict";
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Les règles du tunnel de réservation, portées depuis le bundle de Doctolib
+   (modules 516003 / 300719 / 661437). C'est ce qui décide, côté navigateur,
+   si « je n'ai jamais consulté » vous laisse passer.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/** module 300719 `o` — agendas retenus par la configuration d'assurance du motif. */
+function agendasAllowedByInsurance(sector, agendaIds, configurations, insNull = false) {
+  if (configurations == null) return agendaIds.slice();
+
+  const known = new Set(agendaIds);
+  const cfg = Object.create(null);
+  for (const c of configurations) {
+    const aid = c.agenda_id == null ? "default_config" : c.agenda_id;
+    const ins = c.insurance == null ? "null" : c.insurance;
+    if (aid === "default_config" || known.has(aid)) {
+      cfg[aid] ??= Object.create(null);
+      cfg[aid][ins] ??= { online_booking_status: c.online_booking_status, disabled: c.disabled };
+    }
+  }
+  const def = cfg["default_config"];
+  if (def) {
+    for (const [aid, perIns] of Object.entries(cfg)) {
+      if (!aid) continue;
+      for (const key of ["private", "public"]) {
+        if (perIns[key] && def[key]) {
+          for (const f of ["online_booking_status", "disabled"]) {
+            if (perIns[key][f] == null) perIns[key][f] = def[key][f];
+          }
+        }
+      }
+    }
+  }
+  for (const aid of agendaIds) cfg[aid] ??= def;
+
+  const enabled = e => !!e && e.disabled !== true && e.online_booking_status !== "disabled";
+
+  return agendaIds.filter(aid => {
+    const entry = cfg[aid] || {};
+    if (entry[sector] && enabled(entry[sector])) return true;
+    const d = def || {};
+    if (d[sector] && enabled(d[sector])) return true;
+    if (insNull) {
+      const e = entry["null"] ?? d["null"];
+      if (enabled(e)) return true;
+    } else if (sector === "private" && enabled(entry["null"])) return true;
+    return false;
+  });
+}
+
+/** module 516003 `y` — retire les agendas interdits aux nouveaux patients. */
+function dropRestricted(motive, agendaIds, sector) {
+  const r = (motive.new_patient_restrictions || []).find(x => x.insurance_sector === sector);
+  if (!r) return agendaIds.slice();
+  const blocked = new Set(r.agenda_ids || []);
+  return agendaIds.filter(a => !blocked.has(a));
+}
+
+/** module 516003 `A`. */
+function bookableForSector(motive, sector, agendaIds, insNull) {
+  let allowed = agendasAllowedByInsurance(sector, agendaIds, motive.configurations ?? null, insNull);
+  allowed = dropRestricted(motive, allowed, "all");
+  return dropRestricted(motive, allowed, sector).length > 0;
+}
+
+/** module 516003 `I` — le prédicat exact derrière « je n'ai jamais consulté ». */
+function bookableByNewPatient(motive, sector, agendaIds, insNull = false) {
+  if (!agendaIds || agendaIds.length === 0) return false;
+  if (motive.new_patient_restrictions == null) return true;
+  if (!sector) {
+    const cfgs = motive.configurations;
+    if (cfgs && cfgs.some(c => c.insurance != null)) {
+      return bookableForSector(motive, "public", agendaIds, insNull)
+          || bookableForSector(motive, "private", agendaIds, insNull);
+    }
+    return dropRestricted(motive, agendaIds, "all").length > 0;
+  }
+  return bookableForSector(motive, sector, agendaIds, insNull);
+}
+
+/** modules 661437 `v6` + `gi`, 91582 `H` — bornes d'âge du motif. */
+function ageAllows(motive, agendaId, sector, ageMonths) {
+  if (ageMonths == null) return true;
+  const ages = (motive.age_referral_restrictions || [])
+    .filter(r => "age" in r && (r.insurance_sector === sector || r.insurance_sector === "all"))
+    .filter(r => (r.agenda_ids || []).includes(agendaId))
+    .map(r => r.age);
+  if (!ages.length) return true;
+
+  const mixed = ages.some(a => a.unit === "years")
+             && ages.some(a => a.unit === "months" && a.operator === "lt");
+  return ages.every(a => {
+    const bound = a.age * (a.unit === "months" ? 1 : 12);
+    if (a.operator === "gt") return ageMonths <= bound;
+    if (a.operator === "lt") {
+      const eff = (mixed && ageMonths % 12 === 0) ? ageMonths + 11 : ageMonths;
+      return eff >= bound;
+    }
+    return true;
+  });
+}
+
+/** Entrées d'age_referral_restrictions sans clé `age` = orientation requise. */
+function requiresReferral(motive, sector) {
+  return (motive.age_referral_restrictions || [])
+    .some(r => !("age" in r) && (r.insurance_sector === sector || r.insurance_sector === "all"));
+}
+
+/* ── classer un motif de consultation ──────────────────────────────────────
+   Les cabinets ne nomment presque jamais leurs motifs « première consultation ».
+   Un urologue liste des symptômes (« Hématurie », « Adénome de prostate »), un
+   neurologue liste des actes (« Électromyogramme »). Le classement sert donc à
+   ÉTIQUETTER et à ORDONNER — jamais à masquer : c'est new_patient_restrictions,
+   et lui seul, qui décide si un nouveau patient peut réserver.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+const norm = s => (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "")
+  .toLowerCase().replace(/’/g, "'").replace(/\s+/g, " ").trim();
+
+// « second avis » d'abord, sinon la règle « second… » du suivi le capte à tort
+const RE_SECOND_OPINION = /\b(second|deuxieme|2e(me)?)\s+avis|avis\s+(complementaire|specialise)/;
+
+// suppose une relation déjà établie
+const RE_FOLLOW = /\bsuivi\b|deja\s+(consulte|connu|venu|vu|suivi)|patient(e)?s?\s+(deja|connu|suivi)|\bcontrole\b|post[\s-]?op|postoperatoire|\bresultats?\b|renouvellement|\b(2e|2eme|deuxieme|second|seconde|3eme|troisieme)\s+(consultation|rdv|rendez|visite|seance)|reevaluation|\brevision\b|\bre-?consultation\b/;
+
+const RE_FIRST = /\b(premiere|1ere|1re)\s+(consultation|visite|rendez|rdv|seance|cs)|\b(premier|1er)\s+(rendez|rdv|contact|bilan)|primo[\s-]?consult|nouveau(x)?\s+patient|nouvelle(s)?\s+patiente(s)?|jamais\s+(consulte|venu|vu)|bilan\s+initial|consultation\s+initiale/;
+
+// visites pédiatriques calendaires
+const RE_PEDI_FIRST = /\bvisite\s+(du|des|de)\s+(premier|1er|15|neuf|9|24|deux)\b|\bvisite\s+obligatoire/;
+
+// acte technique — la morphologie du français médical est très régulière
+const RE_EXAM = /\w+(scopie|graphie|gramme|metrie|metries)\b|\b(echo|echographie|echodoppler|doppler|irm|scanner|tdm|radiographie|radio)\b|\b(e?eg|emg|enmg|ecg|holter|oct|mapa)\b|\b(champ\s+visuel|fond\s+d'?oeil|acuite\s+visuelle|bilan\s+de\s+la\s+vue|bilan\s+orthoptique)\b|\b(biopsie|ponction|frottis|prelevement|exploration|epreuve\s+d'?effort)\b|\b(urodynamique|allergologique|test(s)?\s+(cutane|allergi|d'?effort))\b|\bdepistage\b/;
+
+// geste / intervention
+const RE_PROC = /\b(chirurgie|chirurgical(e)?|operation|operatoire|intervention|bloc)\b|\b(vasectomie|circoncision|ablation|exerese|infiltration|ligature)\b|\b(laser|injection(s)?|botox|toxine|acide\s+hyaluronique|mesotherapie|peeling|cryotherapie|lifting|blepharoplastie|greffe|implant(s)?|detatouage|epilation|microneedling)\b/;
+
+const RE_URGENT = /\burgen(ce|t|tes|ces)\b|\bsos\b|\bnon\s+programme/;
+const RE_ADMIN = /\bcertificat|\bordonnance\b|\bdevis\b|\bdossier\b|\bcourrier\b/;
+
+// le nom décrit une pathologie ou un symptôme
+const RE_CONDITION = /\w{4,}(ite|ites|ome|omes|ose|oses|urie|uries|algie|algies|pathie|pathies|emie|emies|isme|ptose)\b|\b(douleur|douleurs|gene|genes|trouble|troubles|probleme|problemes|symptome|symptomes|pathologie|pathologies|affection|atteinte|crise|crises|episode|masse|tumeur|kyste|cancer|lesion|nodule|polype|infection|inflammation|saignement|sang|fuite|fuites|incontinence|difficulte|blocage|retention|elevation|anomalie|anomalies|maladie|syndrome|deficit|perte|chute|fatigue|insomnie|migraine|vertige|acouphene|calcul|calculs|lithiase|hernie|reflux|apnee|asthme|allergie|allergique|acne|verrue|verrues|phimosis|prolapsus|varice|varices|hemorroide|hemorroides|goitre|ulcere|plaie|plaies|brulure|brulures|fracture|entorse|luxation|cataracte|glaucome|myopie|presbytie|astigmatisme|strabisme|secheresse|rougeur|gonflement|grosseur|boule|saignement)\b/;
+
+const RE_GENERIC = /^(consultation|cs|rdv|rendez[\s-]?vous|avis|teleconsultation)\b/;
+
+// taxonomie inter-cabinets de Doctolib (renseignée sur ~48 % des motifs)
+const REF_FIRST = new Set([619, 342]);
+const REF_FOLLOW = new Set([620, 344]);
+
+function classify(motive) {
+  if (REF_FIRST.has(motive.ref_visit_motive_id)) return "first";
+  if (REF_FOLLOW.has(motive.ref_visit_motive_id)) return "follow_up";
+  const n = norm(motive.name);
+  if (RE_SECOND_OPINION.test(n)) return "second_opinion";
+  if (RE_FOLLOW.test(n)) return "follow_up";
+  if (RE_FIRST.test(n) || RE_PEDI_FIRST.test(n)) return "first";
+  if (RE_EXAM.test(n)) return "exam";
+  if (RE_PROC.test(n)) return "procedure";
+  if (RE_URGENT.test(n)) return "urgent";
+  if (RE_ADMIN.test(n)) return "admin";
+  if (RE_CONDITION.test(n)) return "reason";
+  if (RE_GENERIC.test(n)) return "generic";
+  return "unknown";
+}
+
+// Un nouveau patient peut légitimement venir pour ça.
+// « unknown » est délibérément inclus : une erreur de classement ne doit jamais
+// masquer un créneau réservable — non étiqueté n'est pas non réservable.
+const FIRST_ELIGIBLE = new Set(["first", "reason", "generic", "second_opinion", "unknown"]);
+
+const KIND_LABEL = {
+  first: "première consultation", reason: "motif de consultation",
+  generic: "consultation", second_opinion: "second avis",
+  exam: "examen technique", procedure: "geste / intervention",
+  follow_up: "suivi", urgent: "urgence", admin: "administratif", unknown: "",
+};
+// ces motifs sont réservables, mais supposent en général une ordonnance
+const NEEDS_REFERRAL = new Set(["exam", "procedure"]);
+
+const KIND_RANK = { first: 0, reason: 1, generic: 2, second_opinion: 3, unknown: 4,
+                    exam: 5, procedure: 6, urgent: 7, admin: 8, follow_up: 9 };
+
+/* ── faire correspondre un motif à la raison donnée par l'utilisateur ────── */
+
+const STOP = new Set(["pour","une","des","les","dans","avec","mon","mes","ma","le","la","de","du",
+  "je","j'ai","ai","suis","au","aux","et","ou","que","qui","est","sur","par","plus","tres","depuis"]);
+
+// équivalences courant / clinique
+const SYNONYMS = [
+  ["sang urine urines", "hematurie hematuries"],
+  ["fuite fuites pipi incontinent", "incontinence"],
+  ["caillou cailloux pierre pierres", "calcul calculs lithiase colique nephretique"],
+  ["mal tete tetes", "migraine cephalee cephalees"],
+  ["grain beaute bouton boutons tache taches", "naevus melanome dermatoscopie lesion"],
+  ["vue voir floue flou", "acuite visuelle vision"],
+  ["coeur palpitation palpitations", "cardiaque cardiologie rythme"],
+  ["essouffle essoufflement souffle", "dyspnee effort"],
+  ["prostate psa uriner", "prostatique adenome miction urinaire"],
+  ["testicule testicules bourse bourses", "testiculaire scrotal hydrocele"],
+  ["regles douloureuses ventre", "gynecologique pelvienne endometriose"],
+  ["dos lombaire", "lombalgie rachis vertebral sciatique"],
+  ["genou epaule hanche articulation", "arthrose articulaire tendinite"],
+  ["peau demange demangeaison", "eczema psoriasis prurit dermatose"],
+  ["cheveux chute", "alopecie calvitie"],
+  ["ongle ongles", "onychomycose mycose"],
+  ["fourmillement fourmillements engourdissement main", "canal carpien neuropathie paresthesie"],
+  ["memoire oubli oublis", "cognitif alzheimer memoire"],
+  ["tremblement tremblements", "parkinson tremblement essentiel"],
+  ["epilepsie crise convulsion", "epileptique comitial"],
+  ["sommeil dort ronfle ronflement", "apnee insomnie somnolence"],
+  ["diabete sucre glycemie", "diabetique diabetologie"],
+  ["thyroide goitre", "thyroidien parathyroide"],
+  ["poids maigrir gros obese", "obesite surpoids nutrition"],
+  ["angoisse anxiete stress deprime triste", "anxieux depressif depression psychiatrie"],
+  ["oreille entend entendre bourdonnement", "auditive acouphene surdite"],
+  ["nez sinus eternue", "rhinite sinusite allergique"],
+  ["gorge avaler", "dysphagie pharynge amygdale"],
+  ["enfant bebe nourrisson petit", "pediatrique pediatrie enfant nourrisson"],
+  ["grossesse enceinte", "obstetrique prenatal grossesse"],
+  ["contraception pilule sterilet", "contraceptif contraception"],
+  ["verrue", "verrue papillome cryotherapie"],
+  ["vasectomie sterilisation", "vasectomie contraception masculine"],
+];
+const SYN = (() => {
+  const m = new Map();
+  for (const [lay, clin] of SYNONYMS) {
+    const l = lay.split(" "), c = clin.split(" ");
+    for (const w of l) m.set(w, [...new Set([...l, ...c])]);
+    for (const w of c) m.set(w, [...new Set([...l, ...c])]);
+  }
+  return m;
+})();
+
+const tokens = s => norm(s).split(/[^a-z0-9]+/).filter(t => t.length > 2 && !STOP.has(t));
+
+/** Expand the user's words with their clinical / lay equivalents. */
+function reasonTerms(query) {
+  const out = new Set();
+  for (const t of tokens(query)) {
+    out.add(t);
+    for (const s of (SYN.get(t) || [])) out.add(s);
+  }
+  return [...out];
+}
+
+/** 0 = no relation, higher = better. Only ever used to sort and badge. */
+function reasonScore(motiveName, terms) {
+  if (!terms.length) return 0;
+  const hay = " " + norm(motiveName).replace(/[^a-z0-9]+/g, " ") + " ";
+  let hits = 0;
+  for (const t of terms) if (hay.includes(" " + t + " ") || hay.includes(" " + t)) hits++;
+  return hits;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Accès réseau — tout passe par notre propre origine (/api/*), parce que
+   Doctolib n'envoie aucun en-tête CORS.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+const MAX_WINDOW = 15;            // availabilities.json renvoie vide au-delà
+const CONCURRENCY = 4;
+const THROTTLE_MS = 110;
+
+let lastCall = 0;
+async function polite(signal) {
+  const wait = Math.max(0, lastCall + THROTTLE_MS - Date.now());
+  lastCall = Date.now() + wait;
+  if (wait) await sleep(wait, signal);
+}
+
+function sleep(ms, signal) {
+  return new Promise((res, rej) => {
+    const t = setTimeout(res, ms);
+    signal?.addEventListener("abort",
+      () => { clearTimeout(t); rej(new DOMException("aborted", "AbortError")); }, { once: true });
+  });
+}
+
+/**
+ * Une panne réseau passagère ne doit jamais se transformer en « aucune
+ * disponibilité » : ce serait exactement le faux négatif que cet outil existe
+ * pour éviter. On réessaie les erreurs transitoires, et ce qui échoue quand même
+ * est signalé comme non vérifié plutôt que comme indisponible.
+ */
+async function api(path, opts = {}, signal, tries = 3) {
+  let last;
+  for (let i = 0; i < tries; i++) {
+    if (i) await sleep(400 * i, signal);
+    await polite(signal);
+    let r;
+    try {
+      r = await fetch(path, { ...opts, signal });
+    } catch (e) {
+      if (e.name === "AbortError") throw e;
+      last = e; continue;                        // réseau : on réessaie
+    }
+    if (r.status === 429 || r.status >= 500) {
+      last = new Error(`erreur ${r.status}`); continue;
+    }
+    const data = await r.json().catch(() => null);
+    if (!r.ok) throw new Error(data?.error || `erreur ${r.status}`);   // 4xx : définitif
+    return data;
+  }
+  throw last || new Error("réseau indisponible");
+}
+
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+async function availabilities(motiveIds, agendaIds, practiceIds, start, sector, signal) {
+  const q = new URLSearchParams({
+    start_date: iso(start),
+    visit_motive_ids: motiveIds.join("-"),
+    agenda_ids: agendaIds.join("-"),
+    limit: String(MAX_WINDOW),
+  });
+  const pids = practiceIds.filter(Boolean);
+  if (pids.length) q.set("practice_ids", pids.join("-"));
+  if (sector) q.set("insurance_sector", sector);
+  return api(`/api/availabilities?${q}`, {}, signal);
+}
+
+/**
+ * Deux requêtes au maximum : une fenêtre de 15 jours, puis un seul saut vers
+ * `next_slot` si elle est vide. Pas de balayage du calendrier.
+ */
+async function nextRealSlots(motiveIds, agendaIds, practiceIds, sector, horizon, today, signal) {
+  const r = await availabilities(motiveIds, agendaIds, practiceIds, today, sector, signal);
+  let slots = (r.availabilities || []).flatMap(d => d.slots || []);
+  if (slots.length) return { slots, next: slots[0], reason: null };
+
+  const nxt = r.next_slot;
+  if (!nxt) return { slots: [], next: null, reason: r.reason || "no_availabilities" };
+
+  const nd = new Date(nxt);
+  if (isNaN(nd)) return { slots: [], next: nxt, reason: null };
+  if ((nd - today) / 86400000 > horizon) return { slots: [], next: nxt, reason: "beyond_horizon" };
+
+  const r2 = await availabilities(motiveIds, agendaIds, practiceIds, nd, sector, signal);
+  slots = (r2.availabilities || []).flatMap(d => d.slots || []);
+  return { slots, next: nxt, reason: null };
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Analyse d'un praticien
+   ══════════════════════════════════════════════════════════════════════════ */
+
+async function analyse(p, cfg, signal) {
+  if (!p.bookableOnline) return { ...p, error: "profil non réservable en ligne", options: [] };
+
+  let data;
+  try {
+    const res = await api(`/api/funnel?slug=${encodeURIComponent(p.slug)}`, {}, signal);
+    if (res?.errors) {
+      const code = res.errors.map(e => e.error_code).join(", ");
+      return { ...p, error: code === "profile_not_bookable" ? "profil non réservable en ligne" : code, options: [] };
+    }
+    data = res?.data;
+  } catch (e) {
+    if (e.name === "AbortError") throw e;
+    return { ...p, error: e.message, options: [] };
+  }
+  if (!data) return { ...p, error: "tunnel indisponible", options: [] };
+
+  const agendas = (data.agendas || [])
+    .filter(a => !a.booking_disabled && !a.booking_temporary_disabled);
+  const insNull = !!data.insurance_null_config_enabled;
+  const options = [];
+
+  for (const m of data.visit_motives || []) {
+    // les centres pluridisciplinaires exposent tous les motifs — garder le nôtre
+    if (cfg.specialityId && m.speciality_id != null && m.speciality_id !== cfg.specialityId) continue;
+
+    const serving = agendas.filter(a => {
+      const byPractice = a.visit_motive_ids_by_practice_id || {};
+      const ids = (p.practiceId != null && byPractice[String(p.practiceId)])
+        ? byPractice[String(p.practiceId)]
+        : (a.visit_motive_ids || []);
+      return ids.includes(m.id);
+    });
+    if (!serving.length) continue;
+
+    const ids = serving.map(a => a.id);
+    const allowsNew = bookableByNewPatient(m, cfg.sector, ids, insNull);
+
+    let usable = dropRestricted(
+      m, agendasAllowedByInsurance(cfg.sector || "public", ids, m.configurations ?? null, insNull), "all");
+    if (cfg.sector) usable = dropRestricted(m, usable, cfg.sector);
+    usable = usable.filter(a => ageAllows(m, a, cfg.sector, cfg.ageMonths));
+
+    const opt = {
+      id: m.id, name: m.name, kind: classify(m),
+      score: reasonScore(m.name, cfg.terms),
+      telehealth: !!m.telehealth,
+      openToNew: allowsNew,
+      referral: requiresReferral(m, cfg.sector),
+      ageBlocked: allowsNew && ids.length > 0 && usable.length === 0 && cfg.ageMonths != null,
+      slots: [], next: null, reason: null,
+    };
+
+    if (allowsNew && usable.length) {
+      const usableSet = new Set(usable);
+      const practices = [...new Set(serving.filter(a => usableSet.has(a.id)).map(a => a.practice_id))];
+      try {
+        Object.assign(opt, await nextRealSlots(
+          [m.id], usable, practices.length ? practices : [p.practiceId],
+          cfg.sector, cfg.horizon, cfg.today, signal));
+      } catch (e) {
+        if (e.name === "AbortError") throw e;
+        opt.reason = e.message;
+        opt.failed = true;              // non vérifié — surtout pas « indisponible »
+      }
+    } else if (!allowsNew) {
+      opt.reason = "réservé aux patients déjà suivis";
+    } else if (opt.ageBlocked) {
+      opt.reason = "âge hors des bornes du motif";
+    }
+    options.push(opt);
+  }
+
+  options.sort((a, b) =>
+    (b.score - a.score)
+    || (KIND_RANK[a.kind] - KIND_RANK[b.kind])
+    || String(a.next || "~").localeCompare(String(b.next || "~")));
+  return { ...p, error: null, options };
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Interface
+   ══════════════════════════════════════════════════════════════════════════ */
+
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+};
+
+const DAYS = ["dim", "lun", "mar", "mer", "jeu", "ven", "sam"];
+const MONTHS = ["janv", "févr", "mars", "avr", "mai", "juin", "juil", "août", "sept", "oct", "nov", "déc"];
+function fmtSlot(s) {
+  if (!s) return "—";
+  const d = new Date(s);
+  if (isNaN(d)) return s;
+  const hh = String(d.getHours()).padStart(2, "0"), mm = String(d.getMinutes()).padStart(2, "0");
+  return `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()} · ${hh}:${mm}`;
+}
+
+const REASONS = {
+  no_availabilities: "aucune disponibilité en ligne",
+  not_opened_availability: "agenda pas encore ouvert",
+  beyond_horizon: "au-delà de l'horizon demandé",
+};
+const reasonText = o => REASONS[o.reason] || o.reason
+  || (o.openToNew ? "aucun créneau" : "fermé aux nouveaux patients");
+
+function km(p) {
+  return p.distance ? ` · ${(p.distance / 1000).toFixed(1)} km` : "";
+}
+
+function cardHead(p) {
+  const h = el("div");
+  h.append(el("span", "who", p.name));
+  h.append(el("span", "where", ` — ${p.city}${km(p)}`));
+  return h;
+}
+
+function bookLink(p, label) {
+  const wrap = el("div", "shown");
+  const a = el("a", "book", label);
+  a.href = p.link; a.target = "_blank"; a.rel = "noopener noreferrer";
+  wrap.append(a);
+  return wrap;
+}
+
+function motiveRow(o, chipClass) {
+  const row = el("div", "slot");
+  row.append(el("span", "t " + chipClass, fmtSlot(o.next)));
+  const mot = el("span", "mot");
+  mot.append(document.createTextNode(o.name));
+  if (o.score > 0) mot.append(el("span", "match", "correspond à votre motif"));
+  const tag = KIND_LABEL[o.kind];
+  if (tag && o.kind !== "first") mot.append(el("span", "kind", tag));
+  if (o.referral || NEEDS_REFERRAL.has(o.kind))
+    mot.append(el("span", "kind warnk", "souvent sur ordonnance"));
+  row.append(mot);
+  if (o.slots.length > 1) row.append(el("span", "more", `+${o.slots.length - 1} autres`));
+  return row;
+}
+
+function renderOk(p, opts) {
+  const c = el("div", "card ok");
+  c.append(cardHead(p));
+  const shown = opts.slice(0, 6);
+  for (const o of shown) c.append(motiveRow(o, "ok"));
+  if (opts.length > shown.length)
+    c.append(el("div", "tagline", `+ ${opts.length - shown.length} autres motifs ouverts`));
+  c.append(bookLink(p, "réserver sur Doctolib →"));
+  return c;
+}
+
+function renderWarn(p, opts) {
+  const c = el("div", "card warn");
+  c.append(cardHead(p));
+  if (p.matched) {
+    const t = el("div", "tagline");
+    t.append(document.createTextNode("Doctolib le classe sur "));
+    t.append(el("s", null, p.matched));
+    c.append(t);
+  }
+  for (const o of opts.slice(0, 4)) c.append(motiveRow(o, "warn"));
+  const eligible = p.options.filter(o => FIRST_ELIGIBLE.has(o.kind));
+  if (!eligible.length) {
+    c.append(el("div", "why",
+      "ce praticien ne publie que des actes techniques — il faut une ordonnance ou une orientation"));
+  } else {
+    for (const o of eligible.slice(0, 3))
+      c.append(el("div", "why", `« ${o.name} » : ${reasonText(o)}`));
+  }
+  c.append(bookLink(p, "voir le profil →"));
+  return c;
+}
+
+function renderBad(p) {
+  const c = el("div", "card bad");
+  c.append(el("span", "who", p.name));
+  const beyond = p.options.filter(o => o.openToNew && o.reason === "beyond_horizon" && o.next);
+  let why;
+  if (p.error) why = p.error;
+  else if (incomplete(p)) why = "vérification incomplète — relancez la recherche";
+  else if (beyond.length) {
+    const soonest = beyond.map(o => o.next).sort()[0];
+    why = `rien avant ${fmtSlot(soonest)} — augmentez l'horizon pour le voir`;
+  } else why = "aucun motif ouvert avec des créneaux";
+  c.append(el("span", "where", ` — ${p.city} · ${why}`));
+  if (!p.error && (incomplete(p) || beyond.length)) c.classList.add("unsure");
+  return c;
+}
+
+/**
+ * Le classement n'entre jamais dans cette décision : ce qui est réservable est
+ * ce que new_patient_restrictions autorise ET qui a des créneaux. Le classement
+ * ne fait que séparer « un motif que vous pouvez présenter vous-même » d'« un
+ * acte technique qui suppose une ordonnance ».
+ */
+function bucket(p) {
+  const open = p.options.filter(o => o.openToNew && o.slots.length);
+  if (!open.length) return ["bad", []];
+  const eligible = open.filter(o => FIRST_ELIGIBLE.has(o.kind));
+  return eligible.length ? ["ok", eligible] : ["warn", open];
+}
+
+const incomplete = p => p.options.some(o => o.failed);
+
+/* ── état du scan ──────────────────────────────────────────────────────── */
+
+let controller = null;
+const counts = { done: 0, total: 0, looks: 0, real: 0, unsure: 0 };
+
+function resetUI() {
+  for (const k of ["ok", "warn", "bad"]) {
+    $(`l-${k}`).replaceChildren();
+    $(`s-${k}`).classList.remove("on");
+    $(`c-${k}`).textContent = "0";
+  }
+  counts.done = counts.total = counts.looks = counts.real = counts.unsure = 0;
+  $("n1").textContent = $("n2").textContent = $("n3").textContent = "0";
+  $("tally").classList.remove("on");
+  $("err").classList.remove("on");
+  $("prog").style.width = "0";
+}
+
+function place(result) {
+  const [kind, opts] = bucket(result);
+  const node = kind === "ok" ? renderOk(result, opts)
+             : kind === "warn" ? renderWarn(result, opts)
+             : renderBad(result);
+  const list = $(`l-${kind}`);
+
+  // les disponibles sont triés par date, les autres arrivent comme ils viennent
+  if (kind === "ok") {
+    // un motif qui colle à la raison donnée passe devant, puis la date
+    const key = (opts[0].score > 0 ? "0" : "1") + (opts[0].next || "~");
+    const after = [...list.children].find(ch => (ch.dataset.k || "~") > key);
+    node.dataset.k = key;
+    list.insertBefore(node, after || null);
+  } else {
+    list.append(node);
+  }
+  $(`s-${kind}`).classList.add("on");
+  $(`c-${kind}`).textContent = String(list.children.length);
+
+  counts.done++;
+  if (kind === "ok") { counts.real++; counts.looks++; }
+  else if (kind === "warn") counts.looks++;
+  else if (incomplete(result) && !result.error) counts.unsure++;
+  $("n1").textContent = counts.done;
+  $("n2").textContent = counts.looks;
+  $("n3").textContent = counts.real;
+  $("prog").style.width = `${Math.round(100 * counts.done / Math.max(counts.total, 1))}%`;
+  $("stcount").textContent = `${counts.done}/${counts.total}`;
+}
+
+function say(msg) { $("stmsg").textContent = msg; }
+
+function oops(msg) {
+  $("err").textContent = msg;
+  $("err").classList.add("on");
+}
+
+/* ── boucle principale ─────────────────────────────────────────────────── */
+
+async function collect(keyword, location, signal) {
+  const rows = [];
+  const seen = new Set();
+  for (let page = 0; page < 5; page++) {
+    const data = await api(`/api/search?page=${page}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ keyword, location, filters: {} }),
+    }, signal);
+    const hcps = data?.healthcareProviders || [];
+    if (!hcps.length) break;
+    for (const h of hcps) {
+      if (seen.has(h.id)) continue;
+      seen.add(h.id);
+      const link = h.link || "";
+      rows.push({
+        name: [h.title, h.firstName, h.name].filter(Boolean).join(" ").replace(/\s+/g, " ").trim(),
+        slug: link.split("?")[0].replace(/\/$/, "").split("/").pop(),
+        practiceId: h.references?.practiceId ?? null,
+        city: h.location?.city || "",
+        distance: h.location?.distanceInMeters ?? null,
+        link: "https://www.doctolib.fr" + link,
+        matched: h.matchedVisitMotive?.name || null,
+        bookableOnline: (h.services || []).includes("onlineBooking"),
+      });
+    }
+    if (rows.length >= (data.total || 0)) break;
+  }
+  return rows;
+}
+
+async function run(ev) {
+  ev.preventDefault();
+  if (controller) return;
+
+  controller = new AbortController();
+  const signal = controller.signal;
+  $("go").disabled = true;
+  $("stop").hidden = false;
+  $("st").classList.add("on");
+  resetUI();
+
+  const ageYears = $("age").value === "" ? null : Number($("age").value);
+  const cfg = {
+    sector: $("sector").value || null,
+    ageMonths: ageYears == null || isNaN(ageYears) ? null : Math.round(ageYears * 12),
+    horizon: Math.max(7, Math.min(400, Number($("horizon").value) || 180)),
+    today: new Date(),
+    specialityId: null,
+    terms: reasonTerms($("reason").value),
+  };
+
+  try {
+    say("résolution de la recherche…");
+    const meta = await api(`/api/resolve?url=${encodeURIComponent($("u").value.trim())}`, {}, signal);
+    cfg.specialityId = meta.specialityId;
+
+    const wide = $("scope").value === "wide";
+    const location = !meta.place ? null
+      : (wide && meta.place.gpsPoint) ? { gpsPoint: meta.place.gpsPoint }
+      : { place: meta.place };
+
+    say(`« ${meta.name} » à ${meta.placeName || "?"} — liste des praticiens…`);
+    const rows = await collect(meta.keyword, location, signal);
+    counts.total = rows.length;
+    $("stcount").textContent = `0/${rows.length}`;
+    $("tally").classList.add("on");
+
+    if (!rows.length) { say("aucun praticien trouvé pour cette recherche"); return; }
+    say(`${rows.length} praticiens — lecture des motifs et des agendas…`);
+
+    // file d'attente à concurrence bornée, résultats affichés dès qu'ils tombent
+    let cursor = 0;
+    const worker = async () => {
+      while (cursor < rows.length) {
+        const p = rows[cursor++];
+        try {
+          place(await analyse(p, cfg, signal));
+        } catch (e) {
+          if (e.name === "AbortError") return;
+          place({ ...p, error: e.message, options: [] });
+        }
+      }
+    };
+    await Promise.all(Array.from({ length: CONCURRENCY }, worker));
+
+    const tail = counts.unsure
+      ? ` · ${counts.unsure} non vérifié${counts.unsure > 1 ? "s" : ""}, relancez pour compléter` : "";
+    say((counts.real === 0
+      ? "terminé — aucun praticien n'accepte de première consultation en ligne ici"
+      : `terminé — ${counts.real} praticien${counts.real > 1 ? "s" : ""} réellement joignable${counts.real > 1 ? "s" : ""}`) + tail);
+    $("prog").style.width = "100%";
+  } catch (e) {
+    if (e.name === "AbortError") { say("interrompu"); }
+    else { say("échec"); oops(e.message || String(e)); }
+  } finally {
+    controller = null;
+    $("go").disabled = false;
+    $("stop").hidden = true;
+  }
+}
+
+$("f").addEventListener("submit", run);
+$("stop").addEventListener("click", () => controller?.abort());
+</script>
+</body>
+</html>

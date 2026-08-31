@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.DS_Store
+
+# build artefacts — regenerate with extension/build.sh
+extension/dist/

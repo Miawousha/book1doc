@@ -1,0 +1,93 @@
+/* DoctoBook — la bande ajoutée aux cartes Doctolib.
+   Tout est préfixé .db- et n'hérite volontairement rien de la page. */
+
+.db-strip {
+  all: initial;
+  display: block;
+  box-sizing: border-box;
+  margin: 0 16px 14px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border-left: 3px solid var(--db-edge, #c3cdd3);
+  background: var(--db-bg, #f2f5f6);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #16202a;
+}
+.db-strip * { box-sizing: border-box; font-family: inherit; }
+
+.db-ok      { --db-edge:#0a6e45; --db-bg:#e6f3ec; }
+.db-warn    { --db-edge:#9c6003; --db-bg:#f9f1e2; }
+.db-unsure  { --db-edge:#9c6003; --db-bg:#f9f1e2; }
+.db-bad     { --db-edge:#b04a58; --db-bg:#f7eef0; }
+.db-pending { --db-edge:#c3cdd3; --db-bg:#f2f5f6; }
+
+.db-label {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--db-edge);
+}
+.db-ok .db-label { color: #0a6e45; }
+.db-warn .db-label, .db-unsure .db-label { color: #8a5502; }
+.db-bad .db-label { color: #93202f; }
+.db-pending .db-label { color: #5b6b7a; }
+
+.db-text { display: block; margin-top: 3px; color: #3e4a53; }
+
+.db-list { display: block; margin-top: 5px; }
+.db-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 3px;
+}
+.db-when {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--db-edge);
+}
+.db-motive { color: #16202a; flex: 1 1 180px; min-width: 0; }
+
+.db-badge {
+  display: inline-block;
+  margin-left: 7px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(22, 32, 42, .07);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: #5b6b7a;
+  white-space: nowrap;
+  vertical-align: 1px;
+}
+.db-badge.db-match  { background: #d6ecdf; color: #0a6e45; }
+.db-badge.db-warnb  { background: #f2e2c4; color: #8a5502; }
+
+.db-more { margin-top: 5px; font-size: 11.5px; color: #66727c; }
+
+@media (prefers-color-scheme: dark) {
+  .db-strip { background: var(--db-bgd, #1b242b); color: #e7edf1; }
+  .db-ok      { --db-bgd:#12281f; --db-edge:#4fc48c; }
+  .db-warn,
+  .db-unsure  { --db-bgd:#2a2113; --db-edge:#e5ab4e; }
+  .db-bad     { --db-bgd:#2c1418; --db-edge:#ef8c9c; }
+  .db-pending { --db-bgd:#1b242b; --db-edge:#3a4a56; }
+  .db-ok .db-label { color:#4fc48c; }
+  .db-warn .db-label, .db-unsure .db-label { color:#e5ab4e; }
+  .db-bad .db-label { color:#ef8c9c; }
+  .db-pending .db-label { color:#8493a0; }
+  .db-text { color:#bcc8d0; }
+  .db-motive { color:#e7edf1; }
+  .db-badge { background: rgba(231,237,241,.10); color:#8493a0; }
+  .db-badge.db-match { background:#12281f; color:#4fc48c; }
+  .db-badge.db-warnb { background:#2a2113; color:#e5ab4e; }
+  .db-more { color:#8493a0; }
+}
